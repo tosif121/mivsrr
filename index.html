@@ -1,0 +1,1874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IPL Viral Reels AI Studio</title>
+    <!-- Modern Premium Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Color Palette & Custom Properties */
+        :root {
+            /* Theme Base */
+            --bg-dark: #070913;
+            --bg-card: rgba(15, 20, 39, 0.45);
+            --border-glow: rgba(255, 255, 255, 0.08);
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            
+            /* Team Colors: RR vs MI (Default) */
+            --team-left: #FF007F; /* RR Pink */
+            --team-left-glow: rgba(255, 0, 127, 0.45);
+            --team-right: #00E5FF; /* MI Blue */
+            --team-right-glow: rgba(0, 229, 255, 0.45);
+            
+            /* Accent UI Colors */
+            --accent-green: #10B981;
+            --accent-gold: #FBBF24;
+            --active-bg: rgba(255, 255, 255, 0.07);
+        }
+
+        /* Reset & Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 20%, var(--team-left-glow) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, var(--team-right-glow) 0%, transparent 40%);
+            background-attachment: fixed;
+            transition: background-image 0.8s ease-in-out;
+        }
+
+        /* Glassmorphism Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Ticker Rail at very top */
+        .live-ticker-rail {
+            background: rgba(0, 0, 0, 0.8);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 8px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            backdrop-filter: blur(8px);
+        }
+
+        .ticker-pill {
+            background: #EF4444;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            animation: pulse-red 2s infinite;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        @keyframes pulse-red {
+            0% { opacity: 0.7; }
+            50% { opacity: 1; }
+            100% { opacity: 0.7; }
+        }
+
+        .ticker-scroll {
+            display: flex;
+            gap: 20px;
+            overflow: hidden;
+            white-space: nowrap;
+            flex-grow: 1;
+            margin-left: 20px;
+        }
+
+        .ticker-content {
+            display: inline-block;
+            animation: ticker-anim 25s linear infinite;
+            color: #d1d5db;
+        }
+
+        @keyframes ticker-anim {
+            0% { transform: translate3d(100%, 0, 0); }
+            100% { transform: translate3d(-100%, 0, 0); }
+        }
+
+        /* App Layout Container */
+        .app-container {
+            width: 100%;
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 24px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* Header Branding */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 24px;
+            background: rgba(15, 22, 42, 0.4);
+            border: 1px solid var(--border-glow);
+            border-radius: 20px;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-section svg {
+            width: 38px;
+            height: 38px;
+            fill: url(#logoGrad);
+            filter: drop-shadow(0 0 8px var(--team-left));
+        }
+
+        .logo-text {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ffffff 30%, #a5b4fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-badge {
+            background: linear-gradient(90deg, var(--team-left) 0%, var(--team-right) 100%);
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.1);
+        }
+
+        /* Main Workspace Grid */
+        .workspace {
+            display: grid;
+            grid-template-columns: 360px 1fr;
+            gap: 24px;
+            flex-grow: 1;
+        }
+
+        @media (max-width: 1024px) {
+            .workspace {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Sidebar Customization Form */
+        .sidebar {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glow);
+            border-radius: 24px;
+            padding: 28px;
+            backdrop-filter: blur(16px);
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            height: fit-content;
+        }
+
+        .sidebar-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding-bottom: 14px;
+        }
+
+        .sidebar-title svg {
+            width: 20px;
+            height: 20px;
+            stroke: var(--team-left);
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        select {
+            background: rgba(10, 15, 30, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: var(--text-main);
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        select:focus {
+            border-color: var(--team-left);
+            box-shadow: 0 0 12px rgba(255, 0, 127, 0.2);
+        }
+
+        /* Custom Toggle Switch */
+        .toggle-group {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .toggle-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .toggle-label {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .toggle-desc {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(255, 255, 255, 0.15);
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background: linear-gradient(90deg, var(--team-left) 0%, var(--team-right) 100%);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(20px);
+        }
+
+        /* Generate Button with Neon Pulse */
+        .btn-generate {
+            position: relative;
+            background: linear-gradient(135deg, var(--team-left) 0%, var(--team-right) 100%);
+            border: none;
+            color: white;
+            padding: 16px;
+            border-radius: 14px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 20px rgba(0, 229, 255, 0.25);
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .btn-generate:hover {
+            transform: translateY(-2px);
+            box-shadow: 
+                0 0 25px var(--team-left-glow),
+                0 0 25px var(--team-right-glow);
+        }
+
+        .btn-generate:active {
+            transform: translateY(1px);
+        }
+
+        /* Main Script Dashboard Layout */
+        .dashboard {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* Simulated Audio Player Dashboard */
+        .player-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glow);
+            border-radius: 24px;
+            padding: 24px;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .player-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .player-title-box {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .player-label {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            color: var(--team-right);
+            text-transform: uppercase;
+        }
+
+        .player-match-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 22px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .engine-indicator {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border: 1px solid currentColor;
+            display: inline-block;
+        }
+
+        .engine-real {
+            color: var(--accent-green);
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .engine-offline {
+            color: var(--accent-gold);
+            background: rgba(251, 191, 36, 0.1);
+        }
+
+        .player-controls {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .btn-play {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--team-left) 0%, var(--team-right) 100%);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn-play:hover {
+            transform: scale(1.08);
+            box-shadow: 0 0 20px rgba(0, 229, 255, 0.35);
+        }
+
+        .btn-play svg {
+            width: 20px;
+            height: 20px;
+            fill: white;
+            margin-left: 2px;
+        }
+
+        .btn-play.playing svg {
+            margin-left: 0;
+        }
+
+        .time-display {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-muted);
+            background: rgba(0,0,0,0.3);
+            padding: 6px 12px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        /* Audio Progress Bar */
+        .progress-bar-container {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 3px;
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .progress-bar-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--team-left) 0%, var(--team-right) 100%);
+            border-radius: 3px;
+            transition: width 0.1s linear;
+        }
+
+        /* Large Glowing Subtitle Display */
+        .subtitle-billboard {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px dashed rgba(255, 255, 255, 0.15);
+            border-radius: 16px;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .subtitle-billboard::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, var(--team-left) 0%, var(--team-right) 100%);
+        }
+
+        .billboard-tag {
+            position: absolute;
+            top: 8px;
+            left: 12px;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        .subtitle-text {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 26px;
+            font-weight: 800;
+            line-height: 1.3;
+            letter-spacing: 0.5px;
+            background: linear-gradient(135deg, #ffffff 40%, var(--team-right) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(0, 229, 255, 0.15);
+            transition: all 0.3s;
+        }
+
+        /* Interactive Timeline Grid */
+        .timeline-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .timeline-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .timeline-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glow);
+            border-radius: 20px;
+            padding: 20px;
+            backdrop-filter: blur(16px);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .timeline-card::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 100%;
+            height: 3px;
+            background: transparent;
+            transition: all 0.3s;
+        }
+
+        .timeline-card.active {
+            transform: translateY(-4px);
+            border-color: var(--team-left);
+            box-shadow: 0 10px 25px rgba(255, 0, 127, 0.15);
+        }
+
+        .timeline-card.active::after {
+            background: linear-gradient(90deg, var(--team-left) 0%, var(--team-right) 100%);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-badge {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-main);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .timeline-card.active .card-badge {
+            background: var(--team-left-glow);
+            border-color: var(--team-left);
+        }
+
+        .card-time {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .card-body {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            font-size: 13px;
+        }
+
+        .card-sec-title {
+            font-weight: 600;
+            color: var(--text-muted);
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 4px;
+        }
+
+        .card-sec-desc {
+            color: var(--text-main);
+            line-height: 1.4;
+        }
+
+        .card-sec-vo {
+            color: #d1d5db;
+            font-style: italic;
+            border-left: 2px solid var(--team-right);
+            padding-left: 8px;
+            margin-top: 4px;
+        }
+
+        /* Asset Tabs Control */
+        .tabs-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glow);
+            border-radius: 24px;
+            padding: 24px;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .tabs-header {
+            display: flex;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            padding: 10px 18px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-radius: 10px 10px 0 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .tab-btn svg {
+            width: 16px;
+            height: 16px;
+            stroke: currentColor;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-main);
+            background: rgba(255,255,255,0.04);
+        }
+
+        .tab-btn.active {
+            color: var(--team-right);
+            background: rgba(255, 255, 255, 0.05);
+            border-bottom: 2px solid var(--team-right);
+        }
+
+        .tab-pane {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .tab-pane.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Caption Pane Layout */
+        .caption-container {
+            position: relative;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 16px;
+            padding: 20px;
+        }
+
+        .caption-text {
+            font-family: inherit;
+            font-size: 14px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            color: #d1d5db;
+        }
+
+        .btn-copy {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: var(--text-main);
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.3s;
+        }
+
+        .btn-copy:hover {
+            background: var(--team-right);
+            border-color: var(--team-right);
+            color: black;
+            box-shadow: 0 4px 12px var(--team-right-glow);
+        }
+
+        .btn-copy svg {
+            width: 14px;
+            height: 14px;
+            stroke: currentColor;
+            fill: none;
+        }
+
+        /* AI Art Prompts Pane */
+        .prompts-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        @media (max-width: 640px) {
+            .prompts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .prompt-card {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            position: relative;
+        }
+
+        .prompt-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--team-right);
+            letter-spacing: 0.5px;
+        }
+
+        .prompt-card-body {
+            font-size: 12px;
+            line-height: 1.5;
+            color: #9ca3af;
+            font-style: italic;
+        }
+
+        /* Thumbnail Grid & Cards */
+        .thumbnail-layout {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .thumbnail-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .thumbnail-card {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .thumbnail-desc-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--team-left);
+            text-transform: uppercase;
+        }
+
+        .thumbnail-overlay-preview {
+            background: radial-gradient(circle, rgba(15, 22, 42, 0.95) 0%, rgba(7, 9, 19, 1) 100%);
+            border: 2px solid var(--team-left);
+            border-radius: 16px;
+            aspect-ratio: 16 / 9;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 30px rgba(255, 0, 127, 0.1);
+        }
+
+        .thumbnail-overlay-preview::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 14px;
+            border: 1px solid var(--team-right);
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .thumb-text-highlight {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 28px;
+            font-weight: 800;
+            color: #fff;
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.8), 0 0 30px var(--team-left);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            line-height: 1.1;
+        }
+
+        .thumb-text-sub {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--accent-gold);
+            letter-spacing: 2px;
+            margin-top: 10px;
+            text-transform: uppercase;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 4px 12px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        /* Action Status Message */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: rgba(16, 185, 129, 0.9);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 14px;
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* Loading Spinner Cover */
+        .loading-cover {
+            position: fixed;
+            inset: 0;
+            background: rgba(7, 9, 19, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .loading-cover.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            border-top-color: var(--team-left);
+            border-bottom-color: var(--team-right);
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 600;
+            font-size: 18px;
+            letter-spacing: 0.5px;
+            background: linear-gradient(90deg, var(--team-left) 0%, var(--team-right) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Dynamic Scoreboard Ticker at top -->
+    <div class="live-ticker-rail">
+        <div class="ticker-pill">
+            <span style="width:6px;height:6px;background:white;border-radius:50%;display:inline-block;"></span>
+            <span>Broadcast Scoreboard</span>
+        </div>
+        <div class="ticker-scroll">
+            <div class="ticker-content" id="matchTickerText">LOADING REAL-TIME CRICKET SCORES...</div>
+        </div>
+    </div>
+
+    <!-- SVG Gradients defs for Branding -->
+    <svg style="width:0;height:0;position:absolute;">
+        <defs>
+            <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FF007F"/>
+                <stop offset="100%" stop-color="#00E5FF"/>
+            </linearGradient>
+        </defs>
+    </svg>
+
+    <div class="app-container">
+        
+        <!-- App Header Branding -->
+        <header>
+            <div class="logo-section">
+                <!-- Custom Cricket Icon SVG -->
+                <svg viewBox="0 0 24 24">
+                    <path d="M18.5 2c-.83 0-1.5.67-1.5 1.5v2.88L4.61 18.77c-.59.59-.59 1.54 0 2.12.59.59 1.54.59 2.12 0L19.12 8.5h2.88c.83 0 1.5-.67 1.5-1.5V3.5c0-.83-.67-1.5-1.5-1.5h-3.5zm.5 4h-1.5V5H19v1zm0-2h-1.5V3.5c0-.28.22-.5.5-.5h.5c.28 0 .5.22.5.5V4zm-6.17 6.17l-3.5-3.5.71-.71 3.5 3.5-.71.71zM3 17c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
+                </svg>
+                <div class="logo-text">IPL Reels Studio</div>
+                <div class="logo-badge" style="animation: pulse-red 3s infinite;">AI Agent V2</div>
+            </div>
+            <div style="font-size: 13px; color: var(--text-muted); font-weight: 500;">
+                Production-Ready Reels Engine
+            </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <div class="workspace">
+            
+            <!-- Sidebar Controls -->
+            <aside class="sidebar">
+                <div class="sidebar-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.1a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+                        <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                    <span>Script Configurator</span>
+                </div>
+
+                <!-- Match Selector -->
+                <div class="input-group">
+                    <label for="matchSelect">Select Match</label>
+                    <select id="matchSelect">
+                        <option value="Live Match (Auto)" selected>🔴 Live Match (Auto-Detect)</option>
+                        <option value="RR vs MI">RR vs MI (Wankhede Climax)</option>
+                        <option value="RCB vs CSK">RCB vs CSK (Chinnaswamy Thriller)</option>
+                        <option value="KKR vs SRH">KKR vs SRH (Eden Gardens Fight)</option>
+                    </select>
+                </div>
+
+                <!-- Tone Selector -->
+                <div class="input-group">
+                    <label for="toneSelect">Storytelling Tone</label>
+                    <select id="toneSelect">
+                        <option value="Goosebumps" selected>Goosebumps (Trailer style)</option>
+                        <option value="High-Energy">High-Energy (Upbeat & Intense)</option>
+                        <option value="Emotional">Emotional (Inspirational Story)</option>
+                        <option value="Desi Hype">Desi Hype (Full Hindi Masala)</option>
+                    </select>
+                </div>
+
+                <!-- Finish Selector -->
+                <div class="input-group">
+                    <label for="finishSelect">Finish Type</label>
+                    <select id="finishSelect">
+                        <option value="Last Ball Six" selected>Last Ball Six (Yashasvi Magic)</option>
+                        <option value="Last Ball Yorker Wicket">Last Ball Yorker (Bumrah Special)</option>
+                        <option value="Super Over Finish">Super Over Finish (Run Out Drama)</option>
+                    </select>
+                </div>
+
+                <!-- Voiceover Selector -->
+                <div class="input-group">
+                    <label for="voSelect">Narrator / VO Style</label>
+                    <select id="voSelect">
+                        <option value="Star Sports Commentator" selected>Star Sports Commentator</option>
+                        <option value="Cinematic Trailer Narrator">Cinematic Trailer Narrator</option>
+                        <option value="Gen-Z Influencer">Gen-Z Influencer</option>
+                    </select>
+                </div>
+
+                <!-- Voiceover Voice (Offline TTS) -->
+                <div class="input-group">
+                    <label for="ttsVoice">TTS Speaker Style (Offline)</label>
+                    <select id="ttsVoice">
+                        <option value="Fenrir" selected>Fenrir (Hype / Stadium Announcer)</option>
+                        <option value="Aoede">Aoede (Inspirational / Emotional)</option>
+                        <option value="Puck">Puck (Energetic / Meme Lord)</option>
+                        <option value="Charon">Charon (Calm Analyst / Explainer)</option>
+                        <option value="Kore">Kore (Clear Female Voice)</option>
+                        <option value="Leda">Leda (Dramatic / Intense Storyteller)</option>
+                        <option value="Orus">Orus (Stadium Announcer Alt)</option>
+                        <option value="Zephyr">Zephyr (Cool / Breeze)</option>
+                    </select>
+                </div>
+
+                <!-- Voiceover Language (Offline TTS) -->
+                <div class="input-group">
+                    <label for="ttsLang">TTS Language / Accent</label>
+                    <select id="ttsLang">
+                        <option value="hinglish" selected>Hinglish (Hindi-English Mix)</option>
+                        <option value="hi">Hindi (Desi Accent)</option>
+                        <option value="en">English (Indian Accent)</option>
+                    </select>
+                </div>
+
+                <!-- Custom Options Toggle -->
+                <div class="toggle-group">
+                    <div class="toggle-info">
+                        <span class="toggle-label">Dynamic Spark VFX</span>
+                        <span class="toggle-desc">Add bat-ball impact flash effects</span>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="vfxToggle" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="toggle-group">
+                    <div class="toggle-info">
+                        <span class="toggle-label">Subtitles Optimized</span>
+                        <span class="toggle-desc">Gen-Z dynamic typography words</span>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="subtitleToggle" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <button class="btn-generate" id="generateBtn">
+                    <!-- Sparks SVG -->
+                    <svg style="width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2" viewBox="0 0 24 24">
+                        <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+                    </svg>
+                    <span>Generate Script</span>
+                </button>
+            </aside>
+
+            <!-- Main Interactive Display Dashboard -->
+            <main class="dashboard">
+                
+                <!-- Simulated Voiceover Media Player -->
+                <section class="player-card">
+                    <div class="player-header">
+                        <div class="player-title-box">
+                            <span class="player-label" id="audioVibeLabel">Bg Music Vibe: Loading...</span>
+                            <h2 class="player-match-title" id="mainTitle">
+                                <span>Live Match: Detecting...</span>
+                                <span id="engineBadge" class="engine-indicator engine-offline">Checking engine...</span>
+                            </h2>
+                        </div>
+                        <div class="player-controls">
+                            <span class="time-display" id="timeTimer">00:00s / 30.00s</span>
+                            <button class="btn-play" id="playBtn" title="Play Voiceover Simulation">
+                                <svg viewBox="0 0 24 24" id="playIcon">
+                                    <path d="M8 5v14l11-7z"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="progress-bar-container" id="progressBar">
+                        <div class="progress-bar-fill" id="progressBarFill"></div>
+                    </div>
+
+                    <!-- Subtitle Billboard -->
+                    <div class="subtitle-billboard">
+                        <span class="billboard-tag">Dynamic Active Subtitle</span>
+                        <div class="subtitle-text" id="billboardText">CLICK PLAY TO SIMULATE THE REEL VO...</div>
+                    </div>
+                </section>
+
+                <!-- Interactive Timeline Grid -->
+                <section class="timeline-container" id="timelineGrid">
+                    <!-- Cards will be dynamically injected here -->
+                </section>
+
+                <!-- Visual Storyboard Prompts & Copy Assets Panel -->
+                <section class="tabs-card">
+                    <div class="tabs-header">
+                        <button class="tab-btn active" data-tab="promptsTab">
+                            <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                            AI Midjourney Prompts
+                        </button>
+                        <button class="tab-btn" data-tab="captionTab">
+                            <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                            Caption & Hashtags
+                        </button>
+                        <button class="tab-btn" data-tab="thumbnailTab">
+                            <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                            Thumbnail Concept
+                        </button>
+                    </div>
+
+                    <!-- AI Midjourney Prompts Pane -->
+                    <div class="tab-pane active" id="promptsTab">
+                        <div class="prompts-grid" id="promptsGrid">
+                            <!-- Injected by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Caption & Hashtags Pane -->
+                    <div class="tab-pane" id="captionTab">
+                        <div class="caption-container">
+                            <button class="btn-copy" id="copyCaptionBtn">
+                                <svg viewBox="0 0 24 24" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                                <span>Copy Caption</span>
+                            </button>
+                            <pre class="caption-text" id="captionText">Loading caption...</pre>
+                        </div>
+                    </div>
+
+                    <!-- Thumbnail Design Pane -->
+                    <div class="tab-pane" id="thumbnailTab">
+                        <div class="thumbnail-layout">
+                            <div class="thumbnail-card">
+                                <span class="thumbnail-desc-title">AI Thumbnail Instructions</span>
+                                <p style="font-size:13px; line-height:1.6; color: var(--text-muted);" id="thumbnailDetails">
+                                    Loading thumbnail layout specifications...
+                                </p>
+                            </div>
+                            <div class="thumbnail-overlay-preview">
+                                <span class="billboard-tag" style="top:12px; left:12px;">Live Concept Design</span>
+                                <div class="thumb-text-highlight" id="thumbPreviewText">6 RUNS. 1 BALL.</div>
+                                <div class="thumb-text-sub">ULTIMATE CLIMAX 👑</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- UI Interaction Loaders -->
+    <div class="loading-cover" id="loadingCover">
+        <div class="spinner"></div>
+        <div class="loading-text">Generating AI Reel Script via Google Gemini API...</div>
+    </div>
+
+    <!-- Copy Status Notification -->
+    <div class="toast" id="toastBox">
+        <!-- Checked Icon -->
+        <svg style="width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2" viewBox="0 0 24 24">
+            <path d="M20 6L9 17l-5-5"/>
+        </svg>
+        <span id="toastMessage">Copied successfully!</span>
+    </div>
+
+    <script>
+        // Global variables & state
+        let currentScriptData = null;
+        let playInterval = null;
+        let isPlaying = false;
+        let playDuration = 30; // 30-second Reel
+        let playTime = 0;
+
+        // Theme adjustments based on match
+        const teamThemes = {
+            "Live Match (Auto)": {
+                left: "#F97316",      // Live Orange
+                leftGlow: "rgba(249, 115, 22, 0.45)",
+                right: "#8B5CF6",     // Purple
+                rightGlow: "rgba(139, 92, 246, 0.45)"
+            },
+            "RR vs MI": {
+                left: "#FF007F",      // Pink
+                leftGlow: "rgba(255, 0, 127, 0.45)",
+                right: "#00E5FF",     // Blue
+                rightGlow: "rgba(0, 229, 255, 0.45)"
+            },
+            "RCB vs CSK": {
+                left: "#EF4444",      // Red
+                leftGlow: "rgba(239, 68, 68, 0.45)",
+                right: "#FBBF24",     // Gold/Yellow
+                rightGlow: "rgba(251, 191, 36, 0.45)"
+            },
+            "KKR vs SRH": {
+                left: "#8B5CF6",      // Purple
+                leftGlow: "rgba(139, 92, 246, 0.45)",
+                right: "#F97316",     // Orange
+                rightGlow: "rgba(249, 115, 22, 0.45)"
+            }
+        };
+
+        // DOM elements
+        const matchSelect = document.getElementById("matchSelect");
+        const toneSelect = document.getElementById("toneSelect");
+        const finishSelect = document.getElementById("finishSelect");
+        const voSelect = document.getElementById("voSelect");
+        const ttsVoice = document.getElementById("ttsVoice");
+        const ttsLang = document.getElementById("ttsLang");
+        const generateBtn = document.getElementById("generateBtn");
+        const loadingCover = document.getElementById("loadingCover");
+        
+        // Voice & Playback state
+        let activeHypeAudio = null;
+        let sceneAudios = [null, null, null, null, null, null];
+        let currentPlayingIdx = 0;
+        let isUsingSpeechSynth = false;
+        let speechSynthUtterance = null;
+        let lastTickTime = 0;
+        
+        const mainTitle = document.getElementById("mainTitle");
+        const audioVibeLabel = document.getElementById("audioVibeLabel");
+        const engineBadge = document.getElementById("engineBadge");
+        const matchTickerText = document.getElementById("matchTickerText");
+        
+        const playBtn = document.getElementById("playBtn");
+        const playIcon = document.getElementById("playIcon");
+        const timeTimer = document.getElementById("timeTimer");
+        const progressBarFill = document.getElementById("progressBarFill");
+        const progressBar = document.getElementById("progressBar");
+        const billboardText = document.getElementById("billboardText");
+        
+        const timelineGrid = document.getElementById("timelineGrid");
+        const promptsGrid = document.getElementById("promptsGrid");
+        const captionText = document.getElementById("captionText");
+        const thumbnailDetails = document.getElementById("thumbnailDetails");
+        const thumbPreviewText = document.getElementById("thumbPreviewText");
+        
+        const copyCaptionBtn = document.getElementById("copyCaptionBtn");
+        const toastBox = document.getElementById("toastBox");
+        const toastMessage = document.getElementById("toastMessage");
+
+        // Set matching theme variables dynamically
+        function updateTheme(match) {
+            const theme = teamThemes[match] || teamThemes["Live Match (Auto)"];
+            document.documentElement.style.setProperty('--team-left', theme.left);
+            document.documentElement.style.setProperty('--team-left-glow', theme.leftGlow);
+            document.documentElement.style.setProperty('--team-right', theme.right);
+            document.documentElement.style.setProperty('--team-right-glow', theme.rightGlow);
+            
+            // Re-render gradients dynamically
+            document.body.style.backgroundImage = `
+                radial-gradient(circle at 10% 20%, ${theme.leftGlow} 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, ${theme.rightGlow} 0%, transparent 40%)
+            `;
+        }
+
+        // Show toast notification
+        function showToast(msg) {
+            toastMessage.textContent = msg;
+            toastBox.classList.add("show");
+            setTimeout(() => {
+                toastBox.classList.remove("show");
+            }, 2500);
+        }
+
+        // Tab Switching Logic
+        document.querySelectorAll(".tab-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+                document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+                
+                btn.classList.add("active");
+                document.getElementById(btn.dataset.tab).classList.add("active");
+            });
+        });
+
+        // Fetch Live Scoreboard Ticker
+        async function fetchMatchTicker() {
+            try {
+                const response = await fetch('/api/match-ticker');
+                if (response.ok) {
+                    const data = await response.json();
+                    let tickerMsg = "";
+                    if (data.is_live) {
+                        tickerMsg = `🔴 LIVE NOW: ${data.name} | ${data.scores} | Status: ${data.status} | Venue: ${data.venue} — Live Feed 🏏`;
+                    } else {
+                        tickerMsg = `🏏 ${data.name} | ${data.scores} | Status: ${data.status} | Venue: ${data.venue} — Broadcast Feed`;
+                    }
+                    matchTickerText.textContent = tickerMsg;
+                }
+            } catch (err) {
+                console.error("Failed to load scoreboard ticker:", err);
+            }
+        }
+
+        // Request Script Generation from Backend
+        async function fetchGeneratedScript() {
+            loadingCover.classList.add("show");
+            stopAllAudioPlayback();
+            sceneAudios = [null, null, null, null, null, null];
+            resetPlayback();
+
+            const match = matchSelect.value;
+            const tone = toneSelect.value;
+            const finish = finishSelect.value;
+            const vo = voSelect.value;
+            
+            updateTheme(match);
+
+            try {
+                const response = await fetch('/api/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        match: match,
+                        tone: tone,
+                        finish_type: finish,
+                        voiceover_style: vo
+                    })
+                });
+
+                if (!response.ok) throw new Error("Failed to fetch script");
+
+                const data = await response.json();
+                currentScriptData = data;
+                renderDashboard(data);
+            } catch (err) {
+                console.error(err);
+                showToast("Generation failed! Check API key / server connection.");
+                billboardText.innerHTML = `<span style="color:#EF4444; font-size:16px;">Error: ${err.message || 'Generation failed. Please try again.'}</span>`;
+                timelineGrid.innerHTML = `
+                    <div style="grid-column: 1/-1; padding: 40px; text-align: center; background: rgba(239, 68, 68, 0.05); border: 1px solid rgba(239, 68, 68, 0.2); border-radius: 20px;">
+                        <svg style="width:48px; height:48px; stroke:#EF4444; fill:none; margin-bottom:12px; display:inline-block;" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+                        </svg>
+                        <h3 style="font-family:'Space Grotesk', sans-serif; font-size:18px; margin-bottom:8px; color:white;">AI Generation Failed</h3>
+                        <p style="color:var(--text-muted); font-size:14px; max-width:400px; margin:0 auto 16px;">
+                            ${err.message || 'The Gemini API call failed. Verify that GEMINI_API_KEY is correctly configured in your .env file.'}
+                        </p>
+                        <button class="btn-generate" onclick="fetchGeneratedScript()" style="margin:0 auto; padding:10px 20px; font-size:13px;">Retry Generation</button>
+                    </div>
+                `;
+            } finally {
+                loadingCover.classList.remove("show");
+            }
+        }
+
+        // Render Generated Data on Dashboard
+        function renderDashboard(data) {
+            mainTitle.innerHTML = `
+                <span>${data.title}</span>
+                <span id="engineBadge" class="engine-indicator engine-offline">
+                    💾 Local Offline Engine
+                </span>
+            `;
+            audioVibeLabel.textContent = `Bg Music Vibe: ${data.audio_vibe}`;
+            captionText.textContent = `${data.caption}\n\n${data.hashtags}`;
+            thumbnailDetails.textContent = data.thumbnail.details;
+            thumbPreviewText.textContent = data.thumbnail.text;
+
+            // Render Timeline Cards
+            timelineGrid.innerHTML = '';
+            data.timeline.forEach((scene, index) => {
+                const card = document.createElement("div");
+                card.className = "timeline-card";
+                card.dataset.index = index;
+                card.dataset.timeStart = parseTime(scene.time.split(" - ")[0]);
+                card.dataset.timeEnd = parseTime(scene.time.split(" - ")[1]);
+
+                card.innerHTML = `
+                    <div class="card-header">
+                        <span class="card-badge">${scene.section}</span>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <span class="card-time">${scene.time}</span>
+                            <button class="btn-copy speak-card-btn" style="position:static; padding: 4px 8px; font-size:10px;" title="Play this segment's voiceover">🔊</button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <span class="card-sec-title">Visual Edit</span>
+                        <p class="card-sec-desc">${scene.visuals}</p>
+                        
+                        <span class="card-sec-title">Audio & Sound FX</span>
+                        <p class="card-sec-desc" style="color: #6ee7b7;">${scene.audio}</p>
+                        
+                        <span class="card-sec-title">Voiceover Narrator</span>
+                        <p class="card-sec-vo">${scene.vo}</p>
+                    </div>
+                `;
+
+                // Let user click a card to seek player to that scene start
+                card.addEventListener("click", () => {
+                    seekTo(parseFloat(card.dataset.timeStart));
+                });
+
+                const speakBtn = card.querySelector(".speak-card-btn");
+                speakBtn.addEventListener("click", (e) => {
+                    e.stopPropagation(); // prevent seek click trigger
+                    if (speakBtn.classList.contains("playing")) {
+                        stopAllAudioPlayback();
+                    } else {
+                        playIndividualSceneAudio(index, speakBtn);
+                    }
+                });
+
+                timelineGrid.appendChild(card);
+            });
+
+            // Render Midjourney Prompts
+            promptsGrid.innerHTML = '';
+            data.ai_image_prompts.forEach((prompt, index) => {
+                const card = document.createElement("div");
+                card.className = "prompt-card";
+                
+                card.innerHTML = `
+                    <div class="prompt-card-header">
+                        <span>Scene ${index + 1} Prompt</span>
+                        <button class="btn-copy prompt-copy-btn" style="position:static; padding: 4px 8px; font-size:10px;">Copy</button>
+                    </div>
+                    <p class="prompt-card-body">"${prompt}"</p>
+                `;
+
+                card.querySelector(".prompt-copy-btn").addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    navigator.clipboard.writeText(prompt);
+                    showToast(`Scene ${index + 1} prompt copied!`);
+                });
+
+                promptsGrid.appendChild(card);
+            });
+        }
+
+        // Helper to convert time strings (0:15) to seconds (15)
+        function parseTime(timeStr) {
+            const parts = timeStr.split(":");
+            if (parts.length === 2) {
+                return parseInt(parts[0]) * 60 + parseFloat(parts[1]);
+            }
+            return parseFloat(timeStr);
+        }
+
+        // Voiceover playback system (with real sequential audio & subtitles synchronization)
+        const scenesTimeframes = [
+            { start: 0, end: 3, dur: 3 },    // Scene 0: [HOOK] 0:00 - 0:03
+            { start: 3, end: 8, dur: 5 },    // Scene 1: [BUILDUP - Part 1] 0:03 - 0:08
+            { start: 8, end: 12, dur: 4 },   // Scene 2: [BUILDUP - Part 2] 0:08 - 0:12
+            { start: 12, end: 20, dur: 8 },  // Scene 3: [CLIMAX] 0:12 - 0:20
+            { start: 20, end: 27, dur: 7 },  // Scene 4: [ENDING] 0:20 - 0:27
+            { start: 27, end: 30, dur: 3 }   // Scene 5: [CTA] 0:27 - 0:30
+        ];
+
+        function getSceneIndexForTime(seconds) {
+            for (let i = 0; i < scenesTimeframes.length; i++) {
+                if (seconds >= scenesTimeframes[i].start && seconds < scenesTimeframes[i].end) {
+                    return i;
+                }
+            }
+            return scenesTimeframes.length - 1;
+        }
+
+        function stripEmojis(str) {
+            return str.replace(/[\p{Extended_Pictographic}\p{Emoji_Presentation}]/gu, '');
+        }
+
+        function stopAllAudioPlayback() {
+            if (activeHypeAudio) {
+                activeHypeAudio.pause();
+                activeHypeAudio = null;
+            }
+            window.speechSynthesis.cancel();
+            document.querySelectorAll(".speak-card-btn.playing").forEach(b => {
+                b.textContent = "🔊";
+                b.classList.remove("playing");
+            });
+        }
+
+        function getSpeechUtterance(text) {
+            const cleanText = stripEmojis(text);
+            const u = new SpeechSynthesisUtterance(cleanText);
+            
+            const voiceStyle = ttsVoice.value;
+            const langVal = ttsLang.value;
+            
+            if (langVal === 'hi') {
+                u.lang = 'hi-IN';
+            } else if (langVal === 'hinglish') {
+                u.lang = 'en-IN';
+            } else {
+                u.lang = 'en-IN';
+            }
+            
+            if (window.speechSynthesis) {
+                const voices = window.speechSynthesis.getVoices();
+                let bestVoice = null;
+                if (langVal === 'hi') {
+                    bestVoice = voices.find(v => v.lang.includes('hi-IN') || v.lang.includes('hi_IN'));
+                }
+                if (!bestVoice) {
+                    bestVoice = voices.find(v => v.lang.includes('en-IN') || v.lang.includes('en_IN'));
+                }
+                if (bestVoice) {
+                    u.voice = bestVoice;
+                }
+            }
+
+            if (voiceStyle === "Fenrir") {
+                u.pitch = 1.0;
+                u.rate = 1.15;
+            } else if (voiceStyle === "Aoede") {
+                u.pitch = 0.95;
+                u.rate = 0.85;
+            } else if (voiceStyle === "Puck") {
+                u.pitch = 1.2;
+                u.rate = 1.3;
+            } else if (voiceStyle === "Charon") {
+                u.pitch = 0.95;
+                u.rate = 0.95;
+            } else if (voiceStyle === "Kore") {
+                u.pitch = 1.15;
+                u.rate = 1.0;
+            } else if (voiceStyle === "Leda") {
+                u.pitch = 0.85;
+                u.rate = 0.8;
+            } else if (voiceStyle === "Orus") {
+                u.pitch = 1.05;
+                u.rate = 1.1;
+            } else if (voiceStyle === "Zephyr") {
+                u.pitch = 1.0;
+                u.rate = 0.9;
+            } else {
+                u.pitch = 1.0;
+                u.rate = 1.0;
+            }
+            
+            return u;
+        }
+
+        async function playIndividualSceneAudio(idx, btn) {
+            stopAllAudioPlayback();
+            
+            if (!currentScriptData || !currentScriptData.timeline[idx]) return;
+            const text = currentScriptData.timeline[idx].vo;
+
+            if (btn) {
+                btn.textContent = "⏳";
+                btn.classList.add("playing");
+            }
+
+            try {
+                const u = getSpeechUtterance(text);
+                
+                u.onend = () => {
+                    if (btn) {
+                        btn.textContent = "🔊";
+                        btn.classList.remove("playing");
+                    }
+                };
+                u.onerror = () => {
+                    if (btn) {
+                        btn.textContent = "🔊";
+                        btn.classList.remove("playing");
+                    }
+                };
+                
+                window.speechSynthesis.speak(u);
+                if (btn) btn.textContent = "⏸";
+
+            } catch (err) {
+                console.error("Local TTS play failed:", err);
+                if (btn) {
+                    btn.textContent = "🔊";
+                    btn.classList.remove("playing");
+                }
+            }
+        }
+
+        function startPlayback() {
+            if (!currentScriptData) return;
+            isPlaying = true;
+            playIcon.innerHTML = `<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>`; // Pause Icon
+            playBtn.classList.add("playing");
+
+            // Stop any ongoing native speaking
+            window.speechSynthesis.cancel();
+
+            // Determine which scene to start with based on current playTime
+            currentPlayingIdx = getSceneIndexForTime(playTime);
+            
+            // Start the tick timer
+            lastTickTime = Date.now();
+            playInterval = setInterval(playerTick, 50);
+
+            // Play the active scene's audio
+            playSceneAudio(currentPlayingIdx, playTime - scenesTimeframes[currentPlayingIdx].start);
+        }
+
+        function pausePlayback() {
+            isPlaying = false;
+            playIcon.innerHTML = `<path d="M8 5v14l11-7z"/>`; // Play Icon
+            playBtn.classList.remove("playing");
+            clearInterval(playInterval);
+            
+            stopAllAudioPlayback();
+        }
+
+        function resetPlayback() {
+            playTime = 0;
+            currentPlayingIdx = 0;
+            updatePlayerUI();
+        }
+
+        function seekTo(seconds) {
+            playTime = seconds;
+            currentPlayingIdx = getSceneIndexForTime(seconds);
+            updatePlayerUI();
+            
+            if (isPlaying) {
+                // If playing, pause current, seek, and resume playing the new scene
+                stopAllAudioPlayback();
+                playSceneAudio(currentPlayingIdx, seconds - scenesTimeframes[currentPlayingIdx].start);
+            } else {
+                updateTimelineHighlight(seconds);
+            }
+        }
+
+        async function playSceneAudio(idx, offsetSeconds = 0) {
+            if (!isPlaying || !currentScriptData) return;
+            
+            stopAllAudioPlayback();
+            
+            const scene = currentScriptData.timeline[idx];
+            if (!scene) {
+                pausePlayback();
+                resetPlayback();
+                return;
+            }
+
+            // Find speaker button on card to highlight it
+            const cards = document.querySelectorAll(".timeline-card");
+            let btn = null;
+            if (cards[idx]) {
+                btn = cards[idx].querySelector(".speak-card-btn");
+                if (btn) {
+                    btn.textContent = "⏳";
+                    btn.classList.add("playing");
+                }
+            }
+
+            billboardText.innerHTML = `<span style="font-size:16px; color:var(--text-muted); letter-spacing:0.5px;">PLAYING LOCAL VOICE OVER...</span>`;
+
+            try {
+                isUsingSpeechSynth = true;
+                speechSynthUtterance = getSpeechUtterance(scene.vo);
+                
+                speechSynthUtterance.onend = () => {
+                    if (btn) {
+                        btn.textContent = "🔊";
+                        btn.classList.remove("playing");
+                    }
+                    speechSynthUtterance = null;
+                    transitionToNextScene();
+                };
+
+                speechSynthUtterance.onerror = () => {
+                    if (btn) {
+                        btn.textContent = "🔊";
+                        btn.classList.remove("playing");
+                    }
+                    speechSynthUtterance = null;
+                    transitionToNextScene();
+                };
+
+                window.speechSynthesis.speak(speechSynthUtterance);
+                if (btn) btn.textContent = "⏸";
+
+            } catch (err) {
+                console.error("Local TTS sequential play failed:", err);
+                if (btn) btn.textContent = "🔊";
+                transitionToNextScene();
+            }
+        }
+
+        function transitionToNextScene() {
+            currentPlayingIdx++;
+            if (currentPlayingIdx >= scenesTimeframes.length) {
+                pausePlayback();
+                resetPlayback();
+            } else {
+                playTime = scenesTimeframes[currentPlayingIdx].start;
+                updatePlayerUI();
+                playSceneAudio(currentPlayingIdx);
+            }
+        }
+
+        function playerTick() {
+            if (!isPlaying || !currentScriptData) return;
+
+            const now = Date.now();
+            const dt = (now - lastTickTime) / 1000;
+            lastTickTime = now;
+
+            const currentScene = scenesTimeframes[currentPlayingIdx];
+
+            if (isUsingSpeechSynth) {
+                // Smooth tick for Web Speech fallback
+                playTime += dt;
+                if (playTime >= currentScene.end) {
+                    playTime = currentScene.end - 0.01;
+                }
+            } else if (activeHypeAudio && activeHypeAudio.duration) {
+                // Frame-exact sync with WAV audio
+                const audioPct = activeHypeAudio.currentTime / activeHypeAudio.duration;
+                playTime = currentScene.start + audioPct * currentScene.dur;
+            } else {
+                // Still loading audio, freeze time visually
+            }
+
+            updatePlayerUI();
+        }
+
+        // Update player UI values
+        function updatePlayerUI() {
+            timeTimer.textContent = `${playTime.toFixed(2)}s / ${playDuration.toFixed(2)}s`;
+            const fillPct = (playTime / playDuration) * 100;
+            progressBarFill.style.width = `${fillPct}%`;
+            
+            updateTimelineHighlight(playTime);
+        }
+
+        // Highlight timeline card & billboard subtitles based on second timestamp
+        function updateTimelineHighlight(seconds) {
+            if (!currentScriptData) return;
+
+            let activeScene = null;
+            let activeIndex = -1;
+
+            const cards = document.querySelectorAll(".timeline-card");
+            cards.forEach((card, idx) => {
+                const start = parseFloat(card.dataset.timeStart);
+                const end = parseFloat(card.dataset.timeEnd);
+                
+                if (seconds >= start && seconds <= end) {
+                    card.classList.add("active");
+                    activeScene = currentScriptData.timeline[idx];
+                    activeIndex = idx;
+                    if (isPlaying) {
+                        card.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+                    }
+                } else {
+                    card.classList.remove("active");
+                }
+            });
+
+            if (activeScene) {
+                billboardText.textContent = activeScene.subtitle;
+            } else {
+                billboardText.textContent = "SIMULATOR ACTIVE. READY...";
+            }
+        }
+
+        // ProgressBar Click to Seek
+        progressBar.addEventListener("click", (e) => {
+            const rect = progressBar.getBoundingClientRect();
+            const clickX = e.clientX - rect.left;
+            const pct = clickX / rect.width;
+            seekTo(pct * playDuration);
+        });
+
+        // Play/Pause Click Handler
+        playBtn.addEventListener("click", () => {
+            if (!currentScriptData) return;
+            if (isPlaying) {
+                pausePlayback();
+            } else {
+                startPlayback();
+            }
+        });
+
+        // Copy Assets Clipboard Logic
+        copyCaptionBtn.addEventListener("click", () => {
+            navigator.clipboard.writeText(captionText.textContent);
+            showToast("Caption & hashtags copied to clipboard!");
+        });
+
+        // Trigger loading on startup
+        window.addEventListener("DOMContentLoaded", () => {
+            fetchMatchTicker();
+            fetchGeneratedScript();
+            
+            // Poll scoreboard match ticker every 30 seconds
+            setInterval(fetchMatchTicker, 30000);
+        });
+
+        // Listen for generate trigger click
+        generateBtn.addEventListener("click", () => {
+            fetchGeneratedScript();
+        });
+    </script>
+</body>
+</html>
